@@ -1,11 +1,30 @@
-# PrintFlow 4×6
+# PrintFlow 4×6 Pro
 
-Estensione Chromium per ritagliare le etichette di spedizione dai PDF e stamparle su carta termica 4×6 pollici o A6.
+PrintFlow crops shipping labels from PDF pages and prepares them for 4×6-inch or A6 stock. Use it when a carrier supplies an A4 sheet with a label, packing instructions and a receipt, but your printer takes a single thermal label.
 
-## Installazione
+![PrintFlow label controls](docs/anteprima.png)
 
-Apri `chrome://extensions`, attiva la modalità sviluppatore e scegli **Carica estensione non pacchettizzata**. Seleziona la cartella contenente `manifest.json`.
+## Install
 
-## Uso
+1. Download and extract the source, or clone this repository.
+2. Open `chrome://extensions` or `edge://extensions` and enable **Developer mode**.
+3. Select **Load unpacked** and choose the directory containing `manifest.json`. The PDF libraries are bundled.
 
-Apri PrintFlow dalla barra delle estensioni, scegli il PDF e verifica il ritaglio prima di stampare.
+## Prepare a label
+
+Open the extension and select a shipping PDF. Start with automatic detection, then inspect the preview. If instructions or a receipt remain in the crop, try the matching carrier preset or adjust the crop in the workspace. Select the paper size that matches the roll. A6 and 4×6 inches have different dimensions.
+
+Check that the address, barcode and surrounding white space fit before printing. If the print preview adds a second scale adjustment, check the printer's paper size and scaling settings.
+
+## Source map
+
+| Directory | Purpose |
+| --- | --- |
+| `popup/` | File selection and settings |
+| `core/` | Label detection and cropping |
+| `workspace/` | Interactive preview and adjustments |
+| `print/` | Print view |
+| `content/`, `background/` | Browser integration |
+| `libs/`, `icons/` | PDF dependencies and extension artwork |
+
+The interface is in Italian. The [original project guide](docs/guida-originale.md) lists carrier presets and cropping modes.
