@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Stampa Etichetta Termica 4×6</title>
+  <style>
+    @media print {
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-container {
+        gap: 0 !important;
+      }
+      .thermal-print-page {
+        width: 4in !important;
+        height: 6in !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden !important;
+      }
+      .thermal-print-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .thermal-print-page img {
+        width: 4in !important;
+        height: 6in !important;
+        object-fit: contain;
+        display: block;
+      }
+    }
+
+    /* Schermo macOS Style Room */
+    @media screen {
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: #0F172A;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+        color: #F8FAFC;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+        padding: 30px 20px;
+      }
+      .apple-print-toolbar {
+        position: sticky;
+        top: 20px;
+        z-index: 100;
+        background: rgba(30, 41, 59, 0.88);
+        backdrop-filter: blur(25px);
+        -webkit-backdrop-filter: blur(25px);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 9999px;
+        padding: 8px 18px;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5);
+        margin-bottom: 28px;
+      }
+      .apple-btn-print {
+        background: #0071E3;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 600;
+        border-radius: 9999px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 2px 10px rgba(0, 113, 227, 0.45);
+        transition: all 0.2s ease;
+      }
+      .apple-btn-print:hover {
+        background: #0077ED;
+        transform: translateY(-0.5px);
+      }
+      .apple-btn-close {
+        background: rgba(255, 255, 255, 0.1);
+        color: #F1F5F9;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        padding: 8px 16px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        border-radius: 9999px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .apple-btn-close:hover {
+        background: rgba(255, 255, 255, 0.18);
+      }
+      .label-counter-pill {
+        font-size: 12px;
+        font-weight: 600;
+        color: #E2E8F0;
+        background: rgba(255, 255, 255, 0.10);
+        padding: 5px 11px;
+        border-radius: 9999px;
+      }
+      .printer-hint {
+        font-size: 12px;
+        color: #94A3B8;
+        padding-left: 4px;
+      }
+      .print-container {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+      }
+      .thermal-print-page {
+        background: white;
+        width: 384px; /* 4 pollici a 96 DPI */
+        height: 576px; /* 6 pollici a 96 DPI */
+        border-radius: 6px;
+        overflow: hidden;
+        box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .thermal-print-page img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+    }
+  </style>
+  <!-- IMPORTANT: Placed AFTER base styles so dynamic A6/4x6 overrides always win cascade -->
+  <style id="dynamic-print-style">
+    @page {
+      size: 4in 6in;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print apple-print-toolbar">
+    <button id="btn-print" class="apple-btn-print">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+        <rect x="6" y="14" width="12" height="8"></rect>
+      </svg>
+      Stampa Adesso
+    </button>
+    <button id="btn-close" class="apple-btn-close">Chiudi Scheda</button>
+    <span id="lbl-count-badge" class="label-counter-pill">0 etichette</span>
+    <span id="lbl-format-hint" class="printer-hint">Imposta la stampante termica con formato 4×6" (100×150 mm) e margini a zero.</span>
+  </div>
+
+  <div id="print-container" class="print-container"></div>
+
+  <script src="print.js"></script>
+</body>
+</html>
