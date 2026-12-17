@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrintFlow 4×6 Pro</title>
+  <link rel="stylesheet" href="popup.css">
+  <!-- Vendor libraries -->
+  <script src="../libs/pdf-lib.min.js"></script>
+  <script src="../libs/pdf.min.js"></script>
+</head>
+<body>
+  <div class="apple-window">
+    <!-- Header Apple Style -->
+    <header class="mac-header">
+      <div class="header-left">
+        <div class="app-icon-badge">
+          <img src="../icons/icon32.png" alt="PrintFlow" class="app-logo">
+        </div>
+        <div class="app-info">
+          <div class="app-title-row">
+            <span class="app-title">PrintFlow</span>
+            <span class="badge-pro">4×6 PRO</span>
+          </div>
+          <span class="app-status"><span class="status-dot"></span>Pronto all'uso</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-open-workspace" class="apple-btn-icon" title="Espandi Workspace a tutto schermo">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <span>Espandi</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Active Tab Detected Banner (iOS Widget style) -->
+    <div id="active-tab-banner" class="active-tab-card hidden">
+      <div class="active-tab-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+      </div>
+      <div class="active-tab-content">
+        <span class="active-tab-title">PDF Rilevato nella Scheda</span>
+        <span id="active-tab-name" class="active-tab-sub">etichetta-spedizione.pdf</span>
+      </div>
+      <button id="btn-crop-active-tab" class="apple-btn-accent-sm">Ritaglia Subito</button>
+    </div>
+
+    <!-- Apple Segmented Control Navigation -->
+    <div class="segmented-control" role="tablist">
+      <button class="seg-btn active" data-tab="tab-quick" role="tab">Ritaglio Rapido</button>
+      <button class="seg-btn" data-tab="tab-couriers" role="tab">Corrieri & Preset</button>
+      <button class="seg-btn" data-tab="tab-settings" role="tab">Impostazioni</button>
+    </div>
+
+    <!-- Tab 1: Ritaglio Rapido -->
+    <main id="tab-quick" class="tab-pane active">
+      <!-- Drag & Drop Zone -->
+      <div class="drop-zone" id="drop-zone">
+        <input type="file" id="file-input" accept="application/pdf,image/png,image/jpeg" multiple hidden>
+        <div class="drop-icon">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <div class="drop-text">
+          <span class="drop-title">Trascina qui l'etichetta PDF o immagine</span>
+          <span class="drop-subtitle">oppure <span class="drop-link">sfoglia i file dal Mac / PC</span></span>
+        </div>
+        <div id="loaded-file-badge" class="loaded-badge hidden">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span id="loaded-file-name">file.pdf</span>
+        </div>
+      </div>
+
+      <!-- Quick Courier Indicator Bar -->
+      <div class="courier-quick-selector">
+        <div class="cqs-label">Corriere attivo:</div>
+        <div class="cqs-pill" id="cqs-current-pill">
+          <span class="cqs-dot" id="cqs-dot"></span>
+          <span id="cqs-current-name">Rilevamento Intelligente</span>
+          <button id="cqs-change-btn" class="cqs-link">Cambia</button>
+        </div>
+      </div>
+
+      <!-- Live Preview Container Apple Frame -->
+      <div class="preview-card" id="preview-card">
+        <div class="preview-top-toolbar">
+          <div class="preview-page-ctrl">
+            <button id="btn-prev-page" class="ctrl-icon-btn" title="Pagina precedente" disabled>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <span id="page-indicator" class="page-text">1 / 1</span>
+            <button id="btn-next-page" class="ctrl-icon-btn" title="Pagina successiva" disabled>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+          <div class="preview-transform-ctrl">
+            <button id="btn-rotate-ccw" class="ctrl-icon-btn" title="Ruota 90° a sinistra">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+            </button>
+            <button id="btn-rotate-cw" class="ctrl-icon-btn" title="Ruota 90° a destra">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            </button>
+            <button id="btn-auto-trim" class="ctrl-icon-btn" title="Rimuovi margini automaticamente">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 2 6 6 2 6"></polyline><polyline points="18 22 18 18 22 18"></polyline><path d="M21 15V9a2 2 0 0 0-2-2H9"></path><path d="M3 9v6a2 2 0 0 0 2 2h10"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="preview-viewport" id="preview-viewport">
+          <div id="preview-placeholder" class="preview-empty">
+            <div class="placeholder-graphic">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#a1a1a6" stroke-width="1.5">
+                <rect x="5" y="2" width="14" height="20" rx="3"></rect>
+                <line x1="8" y1="6" x2="16" y2="6"></line>
+                <line x1="8" y1="10" x2="16" y2="10"></line>
+                <line x1="8" y1="14" x2="12" y2="14"></line>
+              </svg>
+            </div>
+            <p>Carica un PDF o un'immagine per visualizzare l'anteprima termica</p>
+          </div>
+          <img id="preview-image" class="preview-canvas-img hidden" alt="Anteprima Etichetta Termica">
+        </div>
+
+        <div class="preview-meta-bar">
+          <div class="meta-pill"><span>Formato:</span> <strong id="lbl-format">4×6" (100×150mm)</strong></div>
+          <div class="meta-pill"><span>Risoluzione:</span> <strong>300 DPI Termica</strong></div>
+          <div class="meta-pill"><span>Rotazione:</span> <strong id="lbl-rotation">0°</strong></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Tab 2: Corrieri & Preset -->
+    <main id="tab-couriers" class="tab-pane">
+      <div class="courier-search-box">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="courier-search" placeholder="Cerca corriere (Poste, BRT, InPost, UPS, Vinted...)">
+      </div>
+
+      <div class="couriers-grid" id="couriers-grid">
+        <!-- Rendered dynamically via JS for all presets -->
+      </div>
+
+      <!-- Fine Tuning Drawer (Coordinate Manuali) -->
+      <div id="manual-coords-card" class="settings-card hidden">
+        <div class="settings-card-header settings-card-header-row">
+          <span class="settings-card-title">Regolazione Fine Coordinate (pt)</span>
+          <button id="btn-apply-custom" type="button" class="apple-btn-accent-sm">Vedi Anteprima</button>
+        </div>
+        <div class="coords-inputs-grid">
+          <div class="input-field">
+            <label for="inp-coord-x">X (Orizzontale)</label>
+            <input type="number" id="inp-coord-x" min="0" step="0.5" value="0">
+          </div>
+          <div class="input-field">
+            <label for="inp-coord-y">Y (Verticale)</label>
+            <input type="number" id="inp-coord-y" min="0" step="0.5" value="0">
+          </div>
+          <div class="input-field">
+            <label for="inp-coord-w">Larghezza</label>
+            <input type="number" id="inp-coord-w" min="20" step="1" value="288">
+          </div>
+          <div class="input-field">
+            <label for="inp-coord-h">Altezza</label>
+            <input type="number" id="inp-coord-h" min="20" step="1" value="432">
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Tab 3: Impostazioni -->
+    <main id="tab-settings" class="tab-pane">
+      <div class="settings-group">
+        <span class="settings-group-title">FORMATO DI STAMPA</span>
+        <div class="settings-row">
+          <div class="setting-label-col">
+            <span class="setting-name">Dimensione Foglio</span>
+            <span class="setting-desc">Standard per stampanti termiche a rullo</span>
+          </div>
+          <div class="segmented-control-mini">
+            <button class="mini-seg-btn active" data-fmt="4x6">4×6" (10×15)</button>
+            <button class="mini-seg-btn" data-fmt="A6">A6 Standard</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <span class="settings-group-title">OTTIMIZZAZIONE TERMICA</span>
+        <div class="settings-row">
+          <div class="setting-label-col">
+            <span class="setting-name">Contrasto Massimo 300 DPI</span>
+            <span class="setting-desc">Elimina sfocature e sbavature sui codici a barre</span>
+          </div>
+          <label class="apple-switch">
+            <input type="checkbox" id="chk-contrast-boost" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="settings-row">
+          <div class="setting-label-col">
+            <span class="setting-name">Pulsante Diretto su Vinted</span>
+            <span class="setting-desc">Mostra "Stampa 4×6" accanto al bottone spedizione</span>
+          </div>
+          <label class="apple-switch">
+            <input type="checkbox" id="chk-vinted-integration" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="settings-row">
+          <div class="setting-label-col">
+            <span class="setting-name">Stampa Immediata (1-Click)</span>
+            <span class="setting-desc">Apre direttamente la finestra di stampa di sistema</span>
+          </div>
+          <label class="apple-switch">
+            <input type="checkbox" id="chk-autoprint" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <span class="settings-group-title">NOTE E IDENTIFICAZIONE PACCO</span>
+        <div class="settings-row">
+          <div class="setting-label-col">
+            <span class="setting-name">Sovrapponi Nota Acquirente / SKU</span>
+            <span class="setting-desc">Stampa nota/SKU in una banda pulita a fondo etichetta</span>
+          </div>
+          <label class="apple-switch">
+            <input type="checkbox" id="chk-overlay-sku">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div id="sku-input-row" class="settings-sub-row hidden">
+          <input type="text" id="inp-sku-text" class="apple-text-input" placeholder="Testo personalizzato / SKU (es. FELPA-M-NERA)">
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <span class="settings-group-title">INFORMAZIONI</span>
+        <div class="app-legal-box">
+          <p><strong>PrintFlow 4×6 Pro</strong> • Versione <span id="app-version">2.2.0</span></p>
+          <p>Elaborazione 100% locale sul dispositivo. Nessun dato o file viene trasmesso a server esterni.</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Apple Dock (Action Bar) -->
+    <footer class="mac-dock">
+      <button id="btn-reset" class="apple-btn-secondary-circle" title="Ripristina file">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><polyline points="3 3 3 8 8 8"></polyline></svg>
+      </button>
+
+      <button id="btn-download" class="apple-btn-secondary" disabled>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        <span>Scarica PDF</span>
+      </button>
+
+      <button id="btn-print" class="apple-btn-primary" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+        <span id="btn-print-label">Stampa 4×6</span>
+      </button>
+    </footer>
+
+    <!-- Apple Dynamic Island / Notification Toast -->
+    <div id="apple-toast" class="apple-toast hidden">
+      <div id="toast-icon" class="toast-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </div>
+      <span id="toast-message" class="toast-text">Operazione completata</span>
+    </div>
+
+    <!-- Processing Blur Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+      <div class="apple-spinner"></div>
+      <span id="loading-text" class="loading-text">Elaborazione etichetta...</span>
+    </div>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
