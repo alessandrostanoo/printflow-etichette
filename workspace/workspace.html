@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrintFlow Studio — Workspace Termico</title>
+  <link rel="stylesheet" href="workspace.css">
+  <script src="../libs/pdf-lib.min.js"></script>
+  <script src="../libs/pdf.min.js"></script>
+</head>
+<body>
+  <div class="mac-app-container">
+    <!-- macOS Window Title Bar -->
+    <header class="mac-titlebar">
+      <div class="traffic-lights" aria-hidden="true">
+        <span class="light red"></span>
+        <span class="light yellow"></span>
+        <span class="light green"></span>
+      </div>
+      <div class="titlebar-center">
+        <img src="../icons/icon32.png" alt="PrintFlow" class="titlebar-logo">
+        <span class="titlebar-title">PrintFlow Studio</span>
+        <span id="titlebar-format-badge" class="titlebar-badge">4×6 Thermal Pro</span>
+      </div>
+      <div class="titlebar-right">
+        <button id="btn-batch-download" class="mac-btn-subtle" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          Scarica Unificato
+        </button>
+        <button id="btn-batch-print" class="mac-btn-primary" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+          <span id="lbl-batch-print">Stampa Tutti (4×6)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace Layout -->
+    <div class="workspace-body">
+      <!-- Left Sidebar: Document Queue & Inspector -->
+      <aside class="mac-sidebar">
+        <!-- Add File Section -->
+        <div class="sidebar-section">
+          <div class="sidebar-header">
+            <span class="section-title">CODA ETICHETTE</span>
+            <span id="queue-count" class="pill-count">0 etichette</span>
+          </div>
+          <div class="mini-drop-zone" id="mini-drop-zone">
+            <input type="file" id="workspace-file-input" accept="application/pdf,image/png,image/jpeg" multiple hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"></path></svg>
+            <span>Aggiungi PDF / Immagini</span>
+          </div>
+          <div class="queue-list" id="queue-list">
+            <!-- Queue items rendered safely via DOM API -->
+          </div>
+        </div>
+
+        <!-- Inspector Controls -->
+        <div class="sidebar-section inspector-section">
+          <span class="section-title">PROFILO CORRIERE</span>
+          <select id="sel-courier" class="mac-select">
+            <option value="auto">Rilevamento Intelligente (Auto)</option>
+            <option value="auto-margins">Rimuovi Margini Bianchi</option>
+            <option value="brt2">BRT 2 (Nuovo Layout Vinted)</option>
+            <option value="brt">BRT (Bartolini Standard)</option>
+            <option value="poste">Poste Italiane / SDA</option>
+            <option value="inpost-nat">InPost Nazionale (Locker)</option>
+            <option value="inpost-int">InPost Internazionale</option>
+            <option value="ups">UPS Standard / Express</option>
+            <option value="dhl">DHL Express & Paket</option>
+            <option value="gls">GLS Italy</option>
+            <option value="mondial-relay">Mondial Relay / Punto Pack</option>
+            <option value="evri">Evri / Hermes</option>
+            <option value="dpd">DPD / SEUR</option>
+            <option value="etichetta">Etichetta Digitale QR</option>
+            <option value="custom">Coordinate Personalizzate</option>
+          </select>
+
+          <!-- Manual Coordinates Drawer (visible only for 'custom') -->
+          <div id="w-custom-coords" class="custom-coords-box hidden">
+            <span class="section-title">COORDINATE MANUALI (PT)</span>
+            <div class="coords-grid-2">
+              <div class="coord-input-group">
+                <label for="w-coord-x">X</label>
+                <input type="number" id="w-coord-x" min="0" step="0.5" value="0">
+              </div>
+              <div class="coord-input-group">
+                <label for="w-coord-y">Y</label>
+                <input type="number" id="w-coord-y" min="0" step="0.5" value="0">
+              </div>
+              <div class="coord-input-group">
+                <label for="w-coord-w">Larghezza</label>
+                <input type="number" id="w-coord-w" min="20" step="1" value="288">
+              </div>
+              <div class="coord-input-group">
+                <label for="w-coord-h">Altezza</label>
+                <input type="number" id="w-coord-h" min="20" step="1" value="432">
+              </div>
+            </div>
+          </div>
+
+          <div class="section-header-row" style="margin-top: 14px;">
+            <span class="section-title">REGOLAZIONE FINE MARGINI</span>
+            <button id="btn-reset-sliders" type="button" class="link-btn-sm">Azzera</button>
+          </div>
+          <div class="sliders-grid">
+            <div class="slider-row">
+              <label>Taglio Sinistra (pt): <span id="val-pad-l">0</span></label>
+              <input type="range" id="sl-pad-l" min="-50" max="150" value="0">
+            </div>
+            <div class="slider-row">
+              <label>Taglio Superiore (pt): <span id="val-pad-t">0</span></label>
+              <input type="range" id="sl-pad-t" min="-50" max="200" value="0">
+            </div>
+            <div class="slider-row">
+              <label>Larghezza Extra (pt): <span id="val-pad-w">0</span></label>
+              <input type="range" id="sl-pad-w" min="-100" max="100" value="0">
+            </div>
+            <div class="slider-row">
+              <label>Altezza Extra (pt): <span id="val-pad-h">0</span></label>
+              <input type="range" id="sl-pad-h" min="-100" max="150" value="0">
+            </div>
+          </div>
+
+          <span class="section-title" style="display: block; margin-top: 16px;">FORMATO & OPZIONI TERMICHE</span>
+          <div class="mac-segmented" style="margin-top: 8px;">
+            <button type="button" class="mac-seg-btn active" data-fmt="4x6">4×6" (10×15)</button>
+            <button type="button" class="mac-seg-btn" data-fmt="A6">A6 (105×148)</button>
+          </div>
+          <div class="toggle-row">
+            <span>Contrasto Nitido 300 DPI</span>
+            <label class="mac-switch">
+              <input type="checkbox" id="chk-studio-contrast" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Main Canvas Stage -->
+      <main class="mac-canvas-stage">
+        <!-- Floating Canvas Toolbar -->
+        <div class="stage-toolbar">
+          <div class="toolbar-group">
+            <button id="btn-zoom-out" class="mac-tb-btn" title="Rimpicciolisci">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+            </button>
+            <span id="zoom-label" class="tb-label">100%</span>
+            <button id="btn-zoom-in" class="mac-tb-btn" title="Ingrandisci">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+            </button>
+            <button id="btn-zoom-fit" class="mac-tb-btn" title="Ripristina 100%">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+            </button>
+          </div>
+
+          <div class="toolbar-separator"></div>
+
+          <div class="toolbar-group">
+            <button id="btn-w-rot-ccw" class="mac-tb-btn" title="Ruota 90° a sinistra">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+            </button>
+            <span id="w-rot-label" class="tb-label">0°</span>
+            <button id="btn-w-rot-cw" class="mac-tb-btn" title="Ruota 90° a destra">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            </button>
+          </div>
+
+          <div class="toolbar-separator"></div>
+
+          <div class="toolbar-group">
+            <button id="btn-print-current" class="mac-tb-btn-primary" disabled>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+              <span id="lbl-print-current">Stampa Questa (4×6)</span>
+            </button>
+            <button id="btn-download-current" class="mac-tb-btn-subtle" disabled>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Scarica
+            </button>
+          </div>
+        </div>
+
+        <!-- Canvas Viewport -->
+        <div class="canvas-viewport" id="canvas-viewport">
+          <div id="w-empty-state" class="empty-state-view">
+            <div class="empty-icon-wrap">
+              <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#0071e3" stroke-width="1.5">
+                <rect x="5" y="2" width="14" height="20" rx="3"></rect>
+                <line x1="8" y1="6" x2="16" y2="6"></line>
+                <line x1="8" y1="10" x2="16" y2="10"></line>
+                <line x1="8" y1="14" x2="12" y2="14"></line>
+              </svg>
+            </div>
+            <h2>Nessuna etichetta selezionata</h2>
+            <p>Trascina uno o più file PDF o immagini nella barra laterale o qui al centro per iniziare il ritaglio termico.</p>
+          </div>
+
+          <div id="w-sheet-container" class="thermal-sheet-wrapper hidden">
+            <div id="w-sheet-frame" class="thermal-sheet-frame">
+              <img id="w-preview-img" class="thermal-rendered-img" alt="Anteprima Etichetta Termica">
+            </div>
+          </div>
+        </div>
+
+        <!-- Studio Loading Overlay -->
+        <div id="w-loading-overlay" class="w-loading-overlay hidden">
+          <div class="w-spinner"></div>
+          <span id="w-loading-text" class="w-loading-text">Elaborazione in corso...</span>
+        </div>
+      </main>
+    </div>
+
+    <!-- Apple Dynamic Island Toast -->
+    <div id="w-toast" class="w-toast hidden">
+      <div id="w-toast-icon" class="w-toast-icon"></div>
+      <span id="w-toast-msg"></span>
+    </div>
+  </div>
+
+  <script type="module" src="workspace.js"></script>
+</body>
+</html>
